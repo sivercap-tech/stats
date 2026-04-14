@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-04-14T05:17:26.736082+00:00",
+  "generated_at_utc": "2026-04-14T05:37:13.503296+00:00",
   "base_dir": "/Users/sanzarajtzanov/Downloads/VKR/2025 год ПРОЕКТЫ/LLM/llm paser",
   "directories": [
     "output_2019_search_wave1",
@@ -291,7 +291,7 @@
         "new_comments_downloaded_this_run": 0,
         "stopped_due_to_quota": false
       },
-      "video_count": 584,
+      "video_count": 305,
       "comment_count": 0,
       "coverage": {
         "api_reported_comment_count_total": 141046,
@@ -2882,11 +2882,11 @@
         "new_comments_downloaded_this_run": 0,
         "existing_comments_before_resume": 647172
       },
-      "video_count": 1730,
+      "video_count": 852,
       "comment_count": 647172,
       "coverage": {
-        "api_reported_comment_count_total": 985379,
-        "downloaded_comment_count_total": 1147165
+        "api_reported_comment_count_total": 985387,
+        "downloaded_comment_count_total": 647172
       },
       "top_videos": [
         {
@@ -3085,208 +3085,5 @@
       "query_rows": [],
       "update_token": "1775938076773862500"
     }
-  ],
-  "benchmarks": {
-    "summary": {
-      "run_count": 2,
-      "failed_run_count": 0,
-      "sample_count": 3277,
-      "error_count": 0,
-      "search_root": "/Users/sanzarajtzanov/Downloads/VKR/2025 год ПРОЕКТЫ/LLM/llm paser/selected_benchmarks",
-      "include_filters": [],
-      "exclude_filters": [],
-      "best_run_id": "selected-benchmarks-gemini-benchmark-500-v3",
-      "best_run_title": "Gemini / gemini-3.1-flash-lite-preview",
-      "best_run_pass_rate": 0.8318965517241379
-    },
-    "providers": [
-      {
-        "provider": "gemini",
-        "run_count": 2
-      }
-    ],
-    "runs": [
-      {
-        "id": "selected-benchmarks-gemini-benchmark-500-v3",
-        "title": "Gemini / gemini-3.1-flash-lite-preview",
-        "provider": "gemini",
-        "model": "gemini-3.1-flash-lite-preview",
-        "path": "selected_benchmarks/gemini_benchmark_500_v3.csv",
-        "sample_count": 2287,
-        "classified_count": 928,
-        "pass_count": 772,
-        "pass_rate": 0.8318965517241379,
-        "avg_confidence": 0.9933728448275863,
-        "avg_topic_centrality": 0,
-        "decision_mix": [
-          {
-            "label": "include",
-            "count": 772,
-            "share": 0.8318965517241379
-          },
-          {
-            "label": "exclude",
-            "count": 152,
-            "share": 0.16379310344827586
-          },
-          {
-            "label": "borderline",
-            "count": 4,
-            "share": 0.004310344827586207
-          }
-        ],
-        "geography_mix": [],
-        "object_mix": [],
-        "anchor_mix": [
-          {
-            "label": "explicit",
-            "count": 780,
-            "share": 0.8405172413793104
-          },
-          {
-            "label": "none",
-            "count": 144,
-            "share": 0.15517241379310345
-          },
-          {
-            "label": "implicit",
-            "count": 4,
-            "share": 0.004310344827586207
-          }
-        ],
-        "examples": [
-          {
-            "video_id": "_SvvKcX3FVo",
-            "title": "Бастрыкин. Мигранты, зарплаты. Мигранты в России #мигранты #мигрантывроссии #бастрыкин #политика",
-            "decision": "include",
-            "confidence": 1.0,
-            "reason": "The title and description explicitly mention migrants in Russia and include relevant hashtags, confirming the topic is migration in Russia."
-          },
-          {
-            "video_id": "cYrq3GnKjkE",
-            "title": "Мигранты. Мигранты в России. Андрей Клишас #мигранты #мигрантывроссии #политика #россия #русские",
-            "decision": "include",
-            "confidence": 1.0,
-            "reason": "The title and description explicitly discuss the topic of migrants in Russia and feature a political figure addressing the issue."
-          },
-          {
-            "video_id": "F8prsoy2TTs",
-            "title": "Этот чеченец нагнул ДПС",
-            "decision": "exclude",
-            "confidence": 1.0,
-            "reason": "The video title and description do not contain any reference to migrants or migration in Russia."
-          }
-        ]
-      },
-      {
-        "id": "selected-benchmarks-gemini-benchmark-371-v2",
-        "title": "Gemini / gemini-3.1-flash-lite-preview",
-        "provider": "gemini",
-        "model": "gemini-3.1-flash-lite-preview",
-        "path": "selected_benchmarks/gemini_benchmark_371_v2.csv",
-        "sample_count": 990,
-        "classified_count": 327,
-        "pass_count": 235,
-        "pass_rate": 0.7186544342507645,
-        "avg_confidence": 0.9792048929663608,
-        "avg_topic_centrality": 2.162079510703364,
-        "decision_mix": [
-          {
-            "label": "include",
-            "count": 235,
-            "share": 0.7186544342507645
-          },
-          {
-            "label": "exclude",
-            "count": 82,
-            "share": 0.25076452599388377
-          },
-          {
-            "label": "borderline",
-            "count": 10,
-            "share": 0.03058103975535168
-          }
-        ],
-        "geography_mix": [
-          {
-            "label": "russia_inbound_or_domestic",
-            "count": 248,
-            "share": 0.7584097859327217
-          },
-          {
-            "label": "non_russia",
-            "count": 31,
-            "share": 0.09480122324159021
-          },
-          {
-            "label": "unclear",
-            "count": 24,
-            "share": 0.07339449541284404
-          },
-          {
-            "label": "russia_outbound",
-            "count": 19,
-            "share": 0.0581039755351682
-          },
-          {
-            "label": "mixed_russia_and_non_russia",
-            "count": 5,
-            "share": 0.01529051987767584
-          }
-        ],
-        "object_mix": [
-          {
-            "label": "migrants_in_russia",
-            "count": 239,
-            "share": 0.7308868501529052
-          },
-          {
-            "label": "unclear",
-            "count": 37,
-            "share": 0.11314984709480122
-          },
-          {
-            "label": "russians_abroad",
-            "count": 24,
-            "share": 0.07339449541284404
-          },
-          {
-            "label": "general_migration",
-            "count": 16,
-            "share": 0.04892966360856269
-          },
-          {
-            "label": "ethnicity_without_migration",
-            "count": 11,
-            "share": 0.03363914373088685
-          }
-        ],
-        "anchor_mix": [],
-        "examples": [
-          {
-            "video_id": "_SvvKcX3FVo",
-            "title": "Бастрыкин. Мигранты, зарплаты. Мигранты в России #мигранты #мигрантывроссии #бастрыкин #политика",
-            "decision": "include",
-            "confidence": 1.0,
-            "reason": "The title and description explicitly discuss migrants in Russia and political figures addressing the issue."
-          },
-          {
-            "video_id": "rRMODBZTvoE",
-            "title": "В Госдуме РФ призвали не брать на работу иноязычников #новости #узбекистан #россия",
-            "decision": "include",
-            "confidence": 1.0,
-            "reason": "The title discusses employment restrictions for non-Russian speakers in Russia, clearly referring to migrant labor issues."
-          },
-          {
-            "video_id": "cYrq3GnKjkE",
-            "title": "Мигранты. Мигранты в России. Андрей Клишас #мигранты #мигрантывроссии #политика #россия #русские",
-            "decision": "include",
-            "confidence": 1.0,
-            "reason": "The title and description explicitly discuss the issue of migrants in Russia and political reactions to it."
-          }
-        ]
-      }
-    ],
-    "failed_runs": []
-  }
+  ]
 }

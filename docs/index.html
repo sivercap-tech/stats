@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>YouTube Migration Parser Dashboard</title>
+  <title>YouTube Migration Dashboard</title>
   <style>
     :root {
       --bg: #f4efe7;
@@ -31,27 +31,6 @@
       padding: 28px 20px 48px;
     }
     .hero { margin-bottom: 24px; }
-    .nav {
-      display: inline-flex;
-      gap: 8px;
-      margin-bottom: 18px;
-      padding: 6px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      background: rgba(255,255,255,0.62);
-      backdrop-filter: blur(12px);
-    }
-    .nav a {
-      text-decoration: none;
-      color: var(--muted);
-      padding: 10px 14px;
-      border-radius: 999px;
-      font-size: 14px;
-    }
-    .nav a.active {
-      color: white;
-      background: var(--accent);
-    }
     h1 {
       margin: 0 0 10px;
       font-size: clamp(30px, 5vw, 54px);
@@ -162,12 +141,8 @@
 <body>
   <div class="wrap">
     <section class="hero">
-      <nav class="nav">
-        <a class="active" href="./index.html">Парсер</a>
-        <a href="./benchmarks.html">Benchmarks</a>
-      </nav>
-      <h1>YouTube Migration Parser Dashboard</h1>
-      <div class="sub">Страница про сбор корпуса и комментариев. Benchmark-визуализация теперь вынесена отдельно на <span class="mono">benchmarks.html</span>.</div>
+      <h1>YouTube Migration Dashboard</h1>
+      <div class="sub">Статическая панель для GitHub Pages. Перед публикацией обновите <span class="mono">docs/dashboard_data.json</span> через экспорт из ваших <span class="mono">output_*</span> папок.</div>
     </section>
     <div class="toolbar">
       <label>

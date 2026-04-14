@@ -279,36 +279,6 @@ python3 youtube_migration_parser.py \
 - `query_variant`
 - `order`
 
-## GitHub Pages
-
-Статический сайт публикуется из папки `docs/`.
-
-Что уже подготовлено:
-
-- `docs/index.html` — страница парсера
-- `docs/benchmarks.html` — отдельная страница benchmark-ов
-- `.github/workflows/deploy-pages.yml` — автодеплой на GitHub Pages
-- `docs/.nojekyll` — отключает Jekyll-обработку
-
-Перед публикацией положите нужные benchmark CSV в `selected_benchmarks/`.
-
-Локальная сборка JSON:
-
-```bash
-python3 export_dashboard_data.py --base-dir . --benchmark-dir selected_benchmarks --output docs/dashboard_data.json
-```
-
-Дальше на GitHub:
-
-1. Создайте GitHub-репозиторий и запушьте проект в ветку `main` или `master`.
-2. В репозитории откройте `Settings -> Pages`.
-3. В `Source` выберите `GitHub Actions`.
-4. После push workflow сам пересоберет `docs/dashboard_data.json` и опубликует сайт.
-
-После деплоя будут доступны:
-
-- `/` — parser dashboard
-- `/benchmarks.html` — benchmark dashboard
 - `time_window`
 
 По каждому branch'у скрипт считает продуктивность страницы и сам решает, стоит ли идти глубже:
