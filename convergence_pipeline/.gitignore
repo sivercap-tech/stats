@@ -1,0 +1,28 @@
+# --- regenerable / heavy artifacts (not version-controlled) ---
+__pycache__/
+*.pyc
+*.npy
+*.jsonl
+*.safetensors
+*.bin
+*.pdf
+*.log
+*.out
+outputs/logs/
+
+# raw inputs and large derived tables (regenerable from scripts)
+data/corpus.csv
+outputs/occurrences/category_occurrences.csv
+outputs/embeddings/
+outputs/discovery/clusters.csv
+outputs/rubert_domain_adapted/
+
+# parallel robustness runs — conclusions live in outputs/reports/; raw outputs
+# are regenerable from the scripts, so not tracked
+outputs_gemini/
+outputs_enum_excluded/
+outputs_sumpll/
+outputs_non_enum/
+
+# keep: scripts, config, tests, run_config.json, small result CSVs,
+#       reports (md/docx), figures (png)

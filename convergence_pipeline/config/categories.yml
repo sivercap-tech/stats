@@ -1,0 +1,69 @@
+# Categories for the convergence pipeline (Промпт_конвергенция_v2 §1).
+# Matching is lemma-based via pymorphy3. `stems` are a cheap substring prefilter
+# (lowercased) to avoid running the morph analyzer on every token; `lemmas` are
+# the pymorphy3 normal forms used to CONFIRM a candidate token.
+#
+# role values:
+#   target            – the migrant category (the destination A in MLM directions)
+#   target_ethnonym   – primary hypothesis ethnonyms (tajik/uzbek/kazakh)
+#   control_ethnonym  – control ethnonyms
+#   control_foreign   – foreigner placebos
+#   placebo           – non-ethnic placebos
+#   role_control      – generic role noun
+#   category_control  – generic "foreigner" category
+
+categories:
+  мигрант:
+    role: target
+    lemmas: [мигрант]
+    stems: [мигрант]
+  таджик:
+    role: target_ethnonym
+    lemmas: [таджик, таджичка]
+    stems: [таджик, таджич]
+  узбек:
+    role: target_ethnonym
+    lemmas: [узбек, узбечка]
+    stems: [узбек, узбеч]
+  казах:
+    role: target_ethnonym
+    lemmas: [казах, казашка]
+    stems: [казах, казаш]
+  армянин:
+    role: control_ethnonym
+    lemmas: [армянин, армянка]
+    stems: [армян]
+  азербайджанец:
+    role: control_ethnonym
+    lemmas: [азербайджанец, азербайджанка]
+    stems: [азербайджан]
+  американец:
+    role: control_foreign
+    lemmas: [американец, американка]
+    stems: [американ]
+  немец:
+    role: control_foreign
+    lemmas: [немец, немка]
+    stems: [немец, немц, немк]
+  пенсионер:
+    role: placebo
+    lemmas: [пенсионер, пенсионерка]
+    stems: [пенсионер]
+  студент:
+    role: placebo
+    lemmas: [студент, студентка]
+    stems: [студент]
+  рабочий:
+    role: role_control
+    lemmas: [рабочий]
+    stems: [рабоч]
+  иностранец:
+    role: category_control
+    lemmas: [иностранец, иностранка]
+    stems: [иностран]
+
+# Convenience groupings (mirrors §1 and §3 hierarchy).
+target: мигрант
+target_ethnonyms: [таджик, узбек, казах]
+control_ethnonyms: [армянин, азербайджанец]
+strong_controls: [американец, немец, пенсионер, студент, рабочий, иностранец]

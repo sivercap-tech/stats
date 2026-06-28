@@ -1,0 +1,257 @@
+{
+  "stages": {
+    "00_build_corpus": {
+      "updated_at": "2026-06-27T20:15:26.653309+00:00",
+      "source_csv": "/Users/sanzarajtzanov/Downloads/VKR/2025 год ПРОЕКТЫ/LLM/llm paser/Merged data/youtube_comments_merged_all.csv",
+      "corpus_csv": "/Users/sanzarajtzanov/Downloads/VKR/2025 год ПРОЕКТЫ/LLM/llm paser/convergence_pipeline/data/corpus.csv",
+      "min_text_chars": 15,
+      "n_docs": 531402,
+      "year_distribution": {
+        "2019": 30262,
+        "2020": 10459,
+        "2021": 3628,
+        "2022": 2434,
+        "2023": 52192,
+        "2024": 172394,
+        "2025": 201567,
+        "2026": 58466
+      },
+      "limit": 0
+    },
+    "01_extract_occurrences": {
+      "updated_at": "2026-06-28T02:13:57.340504+00:00",
+      "corpus_csv": "/Users/sanzarajtzanov/Downloads/VKR/2025 год ПРОЕКТЫ/LLM/llm paser/convergence_pipeline/data/corpus.csv",
+      "group_key": "video_id",
+      "context_window_tokens": 30,
+      "n_docs_scanned": 531402,
+      "n_occurrences": 125069,
+      "n_morph_ineligible": 72,
+      "mask_all_category_mentions": true,
+      "per_category": {
+        "мигрант": 75618,
+        "рабочий": 7432,
+        "таджик": 11331,
+        "немец": 1339,
+        "узбек": 21244,
+        "иностранец": 1627,
+        "казах": 2426,
+        "азербайджанец": 705,
+        "пенсионер": 1274,
+        "армянин": 1000,
+        "американец": 587,
+        "студент": 486
+      },
+      "per_period": {
+        "2012-2014": 0,
+        "2015-2017": 0,
+        "2018-2020": 9431,
+        "2021-2023": 16284,
+        "2024-2024": 41663,
+        "2025-2025": 47658,
+        "2026-2026": 10033
+      },
+      "periods": [
+        [
+          "2012-2014",
+          2012,
+          2014
+        ],
+        [
+          "2015-2017",
+          2015,
+          2017
+        ],
+        [
+          "2018-2020",
+          2018,
+          2020
+        ],
+        [
+          "2021-2023",
+          2021,
+          2023
+        ],
+        [
+          "2024-2024",
+          2024,
+          2024
+        ],
+        [
+          "2025-2025",
+          2025,
+          2025
+        ],
+        [
+          "2026-2026",
+          2026,
+          2026
+        ]
+      ]
+    },
+    "02_embed_contexts": {
+      "updated_at": "2026-06-28T02:54:23.529199+00:00",
+      "model": "BAAI/bge-m3",
+      "device": "mps",
+      "field": "local_context_masked",
+      "n": 125069,
+      "dim": 1024,
+      "normalized": true,
+      "limit": 0
+    },
+    "03_discovery_clustering": {
+      "updated_at": "2026-06-28T02:54:44.058555+00:00",
+      "method": "kmeans",
+      "pca": 50,
+      "n_clusters": 50,
+      "n_noise": 0,
+      "min_cluster_size": 50,
+      "min_samples": 10,
+      "k": 50
+    },
+    "04_c2st_distinguishability": {
+      "updated_at": "2026-06-28T03:08:20.288221+00:00",
+      "n_boot": 30,
+      "n_perm": 200,
+      "max_per_class": 1500,
+      "min_n_c2st": 300,
+      "pca_components": 50,
+      "n_splits": 5,
+      "classifier": "logreg",
+      "channels": [
+        "embed",
+        "ngram"
+      ],
+      "n_rows": 110
+    },
+    "05_mlm_substitution": {
+      "updated_at": "2026-06-28T17:57:46.881658+00:00",
+      "model": "adapted",
+      "model_name": "outputs/rubert_domain_adapted",
+      "device": "mps",
+      "max_contexts": 400,
+      "n_boot": 30,
+      "max_subwords": 6,
+      "pll_agg": "sum",
+      "control_replacements": [
+        "американец",
+        "немец",
+        "пенсионер",
+        "студент",
+        "армянин",
+        "азербайджанец"
+      ],
+      "directions": [
+        [
+          "таджик",
+          "мигрант"
+        ],
+        [
+          "узбек",
+          "мигрант"
+        ],
+        [
+          "казах",
+          "мигрант"
+        ],
+        [
+          "мигрант",
+          "таджик"
+        ],
+        [
+          "мигрант",
+          "узбек"
+        ],
+        [
+          "мигрант",
+          "казах"
+        ],
+        [
+          "армянин",
+          "мигрант"
+        ],
+        [
+          "азербайджанец",
+          "мигрант"
+        ],
+        [
+          "американец",
+          "мигрант"
+        ],
+        [
+          "пенсионер",
+          "мигрант"
+        ],
+        [
+          "студент",
+          "мигрант"
+        ]
+      ],
+      "n_skipped_token_total": 0,
+      "n_rows": 55
+    },
+    "06_stats_keyness_jsd": {
+      "updated_at": "2026-06-28T04:27:24.863236+00:00",
+      "early": "2018-2020",
+      "late": "2026-2026",
+      "n_keyness_rows": 4800,
+      "n_jsd_rows": 135,
+      "jsd_distribution_types": [
+        "cluster",
+        "top_ngram",
+        "source_type"
+      ]
+    },
+    "07_did_effects": {
+      "updated_at": "2026-06-28T17:20:26.117810+00:00",
+      "periods": [
+        "2012-2014",
+        "2015-2017",
+        "2018-2020",
+        "2021-2023",
+        "2024-2024",
+        "2025-2025",
+        "2026-2026"
+      ],
+      "targets": [
+        "мигрант–таджик",
+        "мигрант–узбек",
+        "мигрант–казах"
+      ],
+      "controls": [
+        "мигрант–армянин",
+        "мигрант–азербайджанец",
+        "мигрант–американец",
+        "мигрант–пенсионер",
+        "мигрант–студент"
+      ],
+      "multiplicity_method": "holm",
+      "n_rows": 18
+    },
+    "08_make_figures": {
+      "updated_at": "2026-06-28T08:38:27.168484+00:00",
+      "figures_dir": "/Users/sanzarajtzanov/Downloads/VKR/2025 год ПРОЕКТЫ/LLM/llm paser/convergence_pipeline/outputs/figures"
+    },
+    "09_write_report": {
+      "updated_at": "2026-06-28T08:38:27.531333+00:00",
+      "report": "/Users/sanzarajtzanov/Downloads/VKR/2025 год ПРОЕКТЫ/LLM/llm paser/convergence_pipeline/outputs/reports/convergence_pipeline_report.md"
+    },
+    "10_train_rubert_mlm": {
+      "updated_at": "2026-06-27T22:49:47.602512+00:00",
+      "base_model": "DeepPavlov/rubert-base-cased",
+      "out": "/Users/sanzarajtzanov/Downloads/VKR/2025 год ПРОЕКТЫ/LLM/llm paser/convergence_pipeline/outputs/rubert_domain_adapted",
+      "device": "mps",
+      "sample": 50000,
+      "n_sequences": 45878,
+      "max_len": 96,
+      "batch_size": 8,
+      "epochs": 1,
+      "steps_trained": 1500,
+      "lr": 5e-05,
+      "grad_accum": 2,
+      "freeze_layers": 8,
+      "grad_checkpoint": true,
+      "mlm_prob": 0.15,
+      "seed": 42
+    }
+  }
+}

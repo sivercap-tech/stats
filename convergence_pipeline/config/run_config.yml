@@ -1,0 +1,118 @@
+# Run configuration for the convergence pipeline (Промпт_конвергенция_v2 §12).
+# Every stage writes its resolved parameters back into outputs/run_config.json
+# so a run is fully reproducible.
+
+seed: 42
+
+# ---- source corpus (built by 00_build_corpus.py) ----
+source_csv: "../Merged data/youtube_comments_merged_all.csv"
+corpus_csv: "data/corpus.csv"
+platform: youtube
+# Drop comments shorter than this many characters before extraction.
+min_text_chars: 15
+
+# ---- grouping (§0). Priority order; first present column wins. ----
+group_key_priority: [video_id, channel_id, doc_id]
+
+# ---- time windows (§3) ----
+# 2024-2026 holds ~80% of the data, so it is split into single years to give the
+# temporal slope (§8) more than ~2 usable contrast points. Earlier sparse years
+# stay binned. Uneven bin widths are handled by slope-on-midpoint-year in 07.
+periods:
+  - [2012, 2014]
+  - [2015, 2017]
+  - [2018, 2020]
+  - [2021, 2023]
+  - [2024, 2024]
+  - [2025, 2025]
+  - [2026, 2026]
+yearly: false
+
+# ---- thresholds / uncertainty (§3) ----
+min_n_c2st: 300        # below this, force PCA and warn
+min_n_mlm: 100
+min_n_keyness: 100
+context_window_tokens: 30
+
+# ---- hypothesis hierarchy + multiplicity (§3, §8) ----
+primary_pairs:
+  - [мигрант, таджик]
+  - [мигрант, узбек]
+  - [мигрант, казах]
+multiplicity_method: holm   # holm | bh
+
+# ---- Branch A: embeddings (§4) ----
+embedding_model: BAAI/bge-m3
+embedding_fallbacks: [intfloat/multilingual-e5-large]
+embedding_batch_size: 32
+embedding_field: local_context_masked   # local_context_masked | local_context_raw
+clustering:
+  method: kmeans           # kmeans baseline (hdbscan collapses to ~all-noise on
+                           # dense bge-m3 contexts); hdbscan kept as an option
+
+  hdbscan_min_cluster_size: 50
+  hdbscan_min_samples: 10
+  kmeans_k: 50
+
+# ---- Branch B: C2ST (§5) ----
+c2st:
+  pca_components: 50
+  n_splits: 5
+  n_boot: 30
+  n_perm: 200
+  classifier: logreg       # logreg | linsvm
+  ngram_channel: true
+  ngram_range: [1, 2]
+  ngram_max_features: 20000
+
+# ---- Branch C: MLM (§6) ----
+mlm:
+  model: base                          # base | adapted
+  base_model: DeepPavlov/rubert-base-cased
+  adapted_model_path: null
+  n_boot: 30
+  pll_agg: sum                         # sum=joint word log-prob (canonical); length=per-subword mean (legacy, length-norm artefact on таджик plural)
+  max_subwords: 6                      # flag candidates that explode beyond this
+  control_replacements: [американец, немец, пенсионер, студент, армянин, азербайджанец]
+  directions:
+    # primary directed pairs (target ethnonyms <-> migrant)
+    - [таджик, мигрант]
+    - [узбек, мигрант]
+    - [казах, мигрант]
+    - [мигрант, таджик]
+    - [мигрант, узбек]
+    - [мигрант, казах]
+    # control directions into migrant contexts (PLL already computed; gives the
+    # RelSub control band for the §8 DiD stage at no extra model cost)
+    - [армянин, мигрант]
+    - [азербайджанец, мигрант]
+    - [американец, мигрант]
+    - [пенсионер, мигрант]
+    - [студент, мигрант]
+
+# ---- C2ST pairs (§5) ----
+c2st_pairs:
+  - [мигрант, таджик, target]
+  - [мигрант, узбек, target]
+  - [мигрант, казах, target_secondary]
+  - [мигрант, армянин, control_ethnic]
+  - [мигрант, азербайджанец, control_ethnic]
+  - [мигрант, американец, control_foreign]
+  - [мигрант, немец, control_foreign]
+  - [мигрант, пенсионер, placebo]
+  - [мигрант, студент, placebo]
+  - [мигрант, рабочий, role_control]
+  - [мигрант, иностранец, category_control]
+
+# ---- Branch E: DiD (§8) ----
+did:
+  target_pairs:
+    - [мигрант, таджик]
+    - [мигрант, узбек]
+    - [мигрант, казах]
+  control_pairs:
+    - [мигрант, армянин]
+    - [мигрант, азербайджанец]
+    - [мигрант, американец]
+    - [мигрант, пенсионер]
+    - [мигрант, студент]
