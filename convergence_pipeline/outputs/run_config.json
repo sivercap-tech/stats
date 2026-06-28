@@ -19,7 +19,7 @@
       "limit": 0
     },
     "01_extract_occurrences": {
-      "updated_at": "2026-06-28T02:13:57.340504+00:00",
+      "updated_at": "2026-06-28T18:20:43.763430+00:00",
       "corpus_csv": "/Users/sanzarajtzanov/Downloads/VKR/2025 год ПРОЕКТЫ/LLM/llm paser/convergence_pipeline/data/corpus.csv",
       "group_key": "video_id",
       "context_window_tokens": 30,
@@ -202,7 +202,7 @@
       ]
     },
     "07_did_effects": {
-      "updated_at": "2026-06-28T17:20:26.117810+00:00",
+      "updated_at": "2026-06-28T18:16:13.675018+00:00",
       "periods": [
         "2012-2014",
         "2015-2017",

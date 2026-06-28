@@ -1,3 +1,7 @@
+# --- os / editor junk ---
+.DS_Store
+~$*
+
 # --- regenerable / heavy artifacts (not version-controlled) ---
 __pycache__/
 *.pyc

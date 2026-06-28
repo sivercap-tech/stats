@@ -19,6 +19,7 @@ Output: outputs/effects/did_effects.csv
 """
 from __future__ import annotations
 
+import itertools
 import sys
 from pathlib import Path
 
@@ -38,6 +39,45 @@ def slope(period_index, values):
         return float("nan")
     return float(linregress(np.asarray(period_index)[mask],
                             np.asarray(values)[mask]).slope)
+
+
+def _slope_map(d, period_x):
+    """Slope of d's present points under a period->x assignment."""
+    pts = [(period_x[p], v) for p, v in d.items()
+           if p in period_x and not (isinstance(v, float) and np.isnan(v))]
+    if len(pts) < 2:
+        return float("nan")
+    xs = np.array([x for x, _ in pts]); ys = np.array([y for _, y in pts])
+    return float(linregress(xs, ys).slope)
+
+
+def perm_pvalue(pmap, tl, controls, periods, pidx, sign, eff_obs, max_perms=720):
+    """Exact (<=720) permutation null for did_effect: jointly shuffle the time
+    labels (period->midpoint-year) shared by target and controls, recompute
+    did_effect = sign*slope(target) - sign*mean slope(controls), and report the
+    fraction of |perm effect| >= |observed effect|. With 5 periods this is exact
+    (5! = 120), giving a real p-value instead of the control-band floor (~1/6)."""
+    if np.isnan(eff_obs):
+        return float("nan")
+    base_x = [pidx[p] for p in periods]
+    perms = list(itertools.permutations(base_x))
+    if len(perms) > max_perms:
+        rng = np.random.default_rng(0)
+        perms = [perms[i] for i in rng.choice(len(perms), max_perms, replace=False)]
+    td = pmap.get(tl, {})
+    cds = [pmap.get(cl, {}) for cl in controls]
+    hits = tot = 0
+    for perm in perms:
+        px = {p: perm[i] for i, p in enumerate(periods)}
+        ts = _slope_map(td, px)
+        cs = [s for s in (_slope_map(cd, px) for cd in cds) if not np.isnan(s)]
+        if np.isnan(ts) or not cs:
+            continue
+        eff_p = sign * ts - sign * float(np.mean(cs))
+        tot += 1
+        if abs(eff_p) >= abs(eff_obs) - 1e-12:
+            hits += 1
+    return (hits / tot) if tot else float("nan")
 
 
 def holm(pvals):
@@ -135,19 +175,23 @@ def main():
                 p_raw = (np.sum(np.abs(ctrl_slopes - cmean) >= abs(tslope - cmean)) + 1) / (ctrl_slopes.size + 1)
             else:
                 p_raw = float("nan")
+            p_perm = perm_pvalue(pmap, tl, controls, periods, pidx, sign, eff)
             raw_p.append(p_raw)
-            staged.append((tl, tslope, tend, eff, outside, p_raw,
+            staged.append((tl, tslope, tend, eff, outside, p_raw, p_perm,
                            sign, cmean, csd, ctrl_endpoints))
 
         adj = holm([p if not np.isnan(p) else 1.0 for p in raw_p])
-        for (tl, tslope, tend, eff, outside, p_raw, sign, cmean_, csd_, cend), padj in zip(staged, adj):
+        perm_adj = holm([s[6] if not np.isnan(s[6]) else 1.0 for s in staged])
+        for (tl, tslope, tend, eff, outside, p_raw, p_perm, sign, cmean_, csd_, cend), padj, ppadj in zip(staged, adj, perm_adj):
             interp = ("outside control band (" +
                       ("convergence-like" if eff > 0 else "divergence-like") + ")") \
                 if outside else "within control band (no specific signal)"
             rows.append({"metric": metric, "target_pair": tl, "mode": "slope",
                          "target_value": tslope, "control_mean": cmean_,
                          "control_sd": csd_, "did_effect": eff,
-                         "p_adj": float(padj), "outside_control_band": outside,
+                         "p_adj": float(padj), "p_perm": float(p_perm),
+                         "p_perm_adj": float(ppadj),
+                         "outside_control_band": outside,
                          "interpretation": interp})
             # endpoint (secondary)
             cend_mean = float(np.nanmean(cend)) if cend else float("nan")

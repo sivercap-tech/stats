@@ -26,6 +26,18 @@ from utils.grouping import select_group_key  # noqa: E402
 
 TOKEN_RE = re.compile(r"[А-Яа-яЁёA-Za-z]+(?:-[А-Яа-яЁёA-Za-z]+)*")
 
+# Out-of-category ethnonyms: they appear in enumeration frames ("узбеки киргизы
+# дагестанцы") but are NOT among the 12 modelled categories, so render_context
+# would leave them as lexical cues and leak the list frame. We mask them too
+# (as [TARGET]) to close residual enumeration leakage (§ co-reference).
+OOC_ETHNONYM_RE = re.compile(
+    r"\b(?:кыргыз\w*|киргиз\w*|кавказ\w*|среднеазиат\w*|центральноазиат\w*|"
+    r"дагестан\w*|чечен\w*|ингуш\w*|азиат\w*)\b", re.IGNORECASE)
+
+
+def ooc_spans(text):
+    return [(m.start(), m.end()) for m in OOC_ETHNONYM_RE.finditer(text)]
+
 OUT_COLS = [
     "occ_id", "doc_id", "year", "period", "platform", "source_type",
     "group_key", "group_value",
@@ -41,18 +53,22 @@ def norm_ws(s: str) -> str:
     return " ".join(s.split())
 
 
-def render_context(text, lo, hi, cat_spans, focal, channel):
-    """Build a context where EVERY category mention in [lo,hi] is masked, not
-    just the focal one (co-reference leakage fix). The focal slot is the fillable
-    marker ([MASK] for MLM, [TARGET] for C2ST); all other category mentions
-    become the constant [TARGET] placeholder in both channels, so neither the
-    classifier nor the MLM can copy a co-present category label."""
+def render_context(text, lo, hi, mask_spans, focal, channel):
+    """Build a context where EVERY category mention AND every out-of-category
+    ethnonym in [lo,hi] is masked, not just the focal one (co-reference + enum
+    leakage fix). The focal slot is the fillable marker ([MASK] for MLM,
+    [TARGET] for C2ST); all other masked spans become the constant [TARGET]
+    placeholder in both channels, so neither the classifier nor the MLM can copy
+    a co-present category/ethnonym label. ``mask_spans`` must be sorted; the
+    overlap guard keeps output well-formed if spans touch."""
     parts = []
     cur = lo
-    for s, e in cat_spans:
+    for s, e in mask_spans:
         if e <= lo or s >= hi:
             continue
-        s2, e2 = max(s, lo), min(e, hi)
+        s2, e2 = max(s, lo, cur), min(e, hi)
+        if e2 <= cur:
+            continue  # already covered by a previous span
         if s2 > cur:
             parts.append(text[cur:s2])
         if (s, e) == focal:
@@ -150,6 +166,9 @@ def main():
                 if not hits:
                     continue
                 cat_spans = [(h[1], h[2]) for h in hits]  # sorted by position
+                # add out-of-category ethnonym spans so enumeration co-mentions
+                # are masked too; merge + sort for the overlap-safe renderer.
+                mask_spans = sorted(set(cat_spans) | set(ooc_spans(text)))
 
                 # Pass 2: emit one row per category mention.
                 for (i, cstart, cend, surf, category,
@@ -160,8 +179,8 @@ def main():
                     right = norm_ws(text[cend:hi])
                     raw = norm_ws(text[lo:hi])
                     focal = (cstart, cend)
-                    masked = render_context(text, lo, hi, cat_spans, focal, "masked")
-                    mlm = render_context(text, lo, hi, cat_spans, focal, "mlm")
+                    masked = render_context(text, lo, hi, mask_spans, focal, "masked")
+                    mlm = render_context(text, lo, hi, mask_spans, focal, "mlm")
 
                     eligible = bool(m_case and m_number)
                     if not eligible:

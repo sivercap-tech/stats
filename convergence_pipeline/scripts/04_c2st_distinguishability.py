@@ -237,12 +237,17 @@ def main():
     ap.add_argument("--n-boot", type=int, default=cfg["c2st"]["n_boot"])
     ap.add_argument("--n-perm", type=int, default=cfg["c2st"]["n_perm"])
     ap.add_argument("--max-per-class", type=int, default=1500)
+    ap.add_argument("--pca-components", type=int, default=0,
+                    help="override cfg c2st.pca_components (sensitivity grid)")
     ap.add_argument("--no-ngram", action="store_true")
     ap.add_argument("--pairs", default="", help="comma list a:b to restrict (smoke)")
     ap.add_argument("--exclude-enum", action="store_true",
                     help="drop enum_like occurrences (enumeration-frame robustness "
                          "check; removes list/co-mention contexts before C2ST)")
     args = ap.parse_args()
+
+    if args.pca_components:
+        cfg["c2st"]["pca_components"] = args.pca_components
 
     log = common.get_logger("04_c2st_distinguishability")
     common.ensure_dirs()
